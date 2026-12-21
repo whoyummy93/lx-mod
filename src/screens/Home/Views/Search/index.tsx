@@ -9,17 +9,22 @@ import HeaderBar, { type HeaderBarProps, type HeaderBarType } from './HeaderBar'
 import searchState, { type SearchType } from '@/store/search/state'
 import searchMusicState from '@/store/search/music/state'
 import searchSonglistState from '@/store/search/songlist/state'
+import searchSingerState from '@/store/search/singer/state'
+import { setSearchFilterMode } from '@/utils/searchRank'
+// 源列表可能缩减（例如禁用咪咕），这里做一次兜底，避免历史设置里存着已被移除的源导致崩溃
+const pickValidSource = <T extends string>(sources: readonly T[], source: T): T => sources.includes(source) ? source : sources[0]
 import { getSearchSetting, saveSearchSetting } from '@/utils/data'
 import { createStyle } from '@/utils/tools'
+import { M } from '@/theme/mimicry'
 import TipList, { type TipListType } from './TipList'
 import List, { type ListType } from './List'
-import { addHistoryWord } from '@/core/search/search'
+import { addHistoryWord, setSearchText } from '@/core/search/search'
 
 
 interface SearchInfo {
   temp_source: LX.OnlineSource
   source: LX.OnlineSource | 'all'
-  searchType: 'music' | 'songlist'
+  searchType: SearchType
 }
 
 export default () => {
@@ -33,28 +38,35 @@ export default () => {
   useEffect(() => {
     void getSearchSetting().then(info => {
       // info.type = 'music'
-      searchInfo.current.temp_source = info.temp_source
-      searchInfo.current.source = info.source
+      searchInfo.current.temp_source = pickValidSource(searchMusicState.sources, info.temp_source) as LX.OnlineSource
       searchInfo.current.searchType = info.type
       switch (info.type) {
         case 'music':
-          headerBarRef.current?.setSourceList(searchMusicState.sources, info.source)
+          searchInfo.current.source = pickValidSource(searchMusicState.sources, info.source)
+          headerBarRef.current?.setSourceList(searchMusicState.sources, searchInfo.current.source)
           break
         case 'songlist':
-          headerBarRef.current?.setSourceList(searchSonglistState.sources, info.source)
+          searchInfo.current.source = pickValidSource(searchSonglistState.sources, info.source)
+          headerBarRef.current?.setSourceList(searchSonglistState.sources, searchInfo.current.source)
+          break
+        case 'singer':
+          searchInfo.current.source = pickValidSource(searchSingerState.sources, info.source)
+          headerBarRef.current?.setSourceList(searchSingerState.sources, searchInfo.current.source)
           break
       }
       headerBarRef.current?.setText(searchState.searchText)
       listRef.current?.loadList(searchState.searchText, searchInfo.current.source, searchInfo.current.searchType)
     })
+  }, [])
 
-    const handleTypeChange = (type: SearchType) => {
-      searchInfo.current.searchType = type
-      void saveSearchSetting({ type })
-      listRef.current?.loadList(searchState.searchText, searchInfo.current.source, type)
-    }
+  const handleTypeChange = (type: SearchType) => {
+    searchInfo.current.searchType = type
+    void saveSearchSetting({ type })
+    listRef.current?.loadList(searchState.searchText, searchInfo.current.source, type)
+  }
+
+  useEffect(() => {
     global.app_event.on('searchTypeChanged', handleTypeChange)
-
     return () => {
       global.app_event.off('searchTypeChanged', handleTypeChange)
     }
@@ -83,6 +95,8 @@ export default () => {
     searchTipListRef.current?.hide()
   }
   const handleSearch: HeaderBarProps['onSearch'] = (text) => {
+    // 用户手动搜索：歌名必须含搜索词
+    setSearchFilterMode('strict')
     handleHideTipList()
     searchTipListRef.current?.search(text, layoutHeightRef.current)
     headerBarRef.current?.setText(text)
@@ -90,6 +104,16 @@ export default () => {
     void addHistoryWord(text)
     listRef.current?.loadList(text, searchInfo.current.source, searchInfo.current.searchType)
   }
+  // 点击歌手：切回「歌曲」并用歌手名搜索。
+  // 此时歌名不可能包含"周杰伦"，所以切到 singer 过滤模式（歌手名命中即可）。
+  const handlePickSinger = (name: string) => {
+    setSearchFilterMode('singer')
+    setSearchText(name)
+    headerBarRef.current?.setText(name)
+    void addHistoryWord(name)
+    handleTypeChange('music')
+  }
+
   const handleShowTipList: HeaderBarProps['onShowTipList'] = () => {
     if (timeoutRef.current) clearTimeout(timeoutRef.current)
     timeoutRef.current = setTimeout(() => {
@@ -109,7 +133,7 @@ export default () => {
       />
       <View style={styles.content} onLayout={handleLayout}>
         <TipList ref={searchTipListRef} onSearch={handleSearch} />
-        <List ref={listRef} onSearch={handleSearch} />
+        <List ref={listRef} onSearch={handleSearch} onPickSinger={handlePickSinger} />
       </View>
     </View>
   )
@@ -119,8 +143,13 @@ const styles = createStyle({
   container: {
     width: '100%',
     flex: 1,
+    backgroundColor: M.ink0,
   },
+  // 拟物皮肤：内容区水平 padding 18，列表容器自己带 M.ink1 圆弧外壳
   content: {
     flex: 1,
+    paddingLeft: 18,
+    paddingRight: 18,
+    paddingBottom: 8,
   },
 })

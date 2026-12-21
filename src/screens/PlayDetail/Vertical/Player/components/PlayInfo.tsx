@@ -4,29 +4,24 @@ import { View } from 'react-native'
 import Progress from '@/components/player/ProgressBar'
 import Status from './Status'
 import { useProgress } from '@/store/player/hook'
-import { useTheme } from '@/store/theme/hook'
 import { createStyle } from '@/utils/tools'
 import Text from '@/components/common/Text'
 import { useBufferProgress } from '@/plugins/player'
+import { M } from '@/theme/mimicry'
 
-// const FONT_SIZE = 13
+const FONT_SIZE = 11
 
 const PlayTimeCurrent = ({ timeStr }: { timeStr: string }) => {
-  const theme = useTheme()
-  // console.log(timeStr)
-  return <Text color={theme['c-500']}>{timeStr}</Text>
+  return <Text size={FONT_SIZE} color={M.text3} style={styles.time}>{timeStr}</Text>
 }
 
 const PlayTimeMax = memo(({ timeStr }: { timeStr: string }) => {
-  const theme = useTheme()
-  return <Text color={theme['c-500']}>{timeStr}</Text>
+  return <Text size={FONT_SIZE} color={M.text3} style={styles.time}>{timeStr}</Text>
 })
 
 export default () => {
   const { maxPlayTimeStr, nowPlayTimeStr, progress, maxPlayTime } = useProgress()
   const buffered = useBufferProgress()
-
-  // console.log('render playInfo')
 
   return (
     <>
@@ -53,13 +48,18 @@ const styles = createStyle({
   info: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    // alignItems: 'center',
-    // backgroundColor: '#ccc',
+    alignItems: 'center',
+    paddingHorizontal: 2,
   },
   status: {
     flexGrow: 1,
     flexShrink: 1,
     paddingLeft: 10,
     paddingRight: 10,
+  },
+  time: {
+    fontVariant: ['tabular-nums'],
+    width: 38,
+    textAlign: 'center',
   },
 })

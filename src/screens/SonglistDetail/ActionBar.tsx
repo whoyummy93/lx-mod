@@ -4,17 +4,16 @@ import Button from '@/components/common/Button'
 
 import { createStyle } from '@/utils/tools'
 import { pop } from '@/navigation'
-import { useTheme } from '@/store/theme/hook'
 import commonState from '@/store/common/state'
 import Text from '@/components/common/Text'
 import { handleCollect, handlePlay } from './listAction'
 import songlistState from '@/store/songlist/state'
 import { useI18n } from '@/lang'
 import { useListInfo } from './state'
+import { M, copperBtn, inset } from '@/theme/mimicry'
 // import { NAV_SHEAR_NATIVE_IDS } from '@/config/constant'
 
 export default memo(() => {
-  const theme = useTheme()
   const t = useI18n()
   const info = useListInfo()
 
@@ -34,38 +33,44 @@ export default memo(() => {
 
   return (
     <View style={styles.container}>
-      <Button onPress={handleCollection} style={styles.controlBtn}>
-        <Text style={{ ...styles.controlBtnText, color: theme['c-button-font'] }}>{t('collect_songlist')}</Text>
+      <Button onPress={handleCollection} style={{ ...styles.controlBtn, ...inset(999) }}>
+        <Text style={styles.controlBtnText} size={13} color={M.text2}>{t('collect_songlist')}</Text>
       </Button>
-      <Button onPress={handlePlayAll} style={styles.controlBtn}>
-        <Text style={{ ...styles.controlBtnText, color: theme['c-button-font'] }}>{t('play_all')}</Text>
+      <Button onPress={handlePlayAll} style={{ ...styles.controlBtn, ...styles.playAllBtn, ...copperBtn(999) }}>
+        <Text style={styles.controlBtnText} size={13} color={'#1a1207'}>{t('play_all')}</Text>
       </Button>
-      <Button onPress={back} style={styles.controlBtn}>
-        <Text style={{ ...styles.controlBtnText, color: theme['c-button-font'] }}>{t('back')}</Text>
+      <Button onPress={back} style={{ ...styles.controlBtn, ...inset(999) }}>
+        <Text style={styles.controlBtnText} size={13} color={M.text2}>{t('back')}</Text>
       </Button>
     </View>
   )
 })
 
 const styles = createStyle({
+  // 拟物皮肤：三等分胶囊操作条
   container: {
     flexDirection: 'row',
     width: '100%',
     flexGrow: 0,
     flexShrink: 0,
+    paddingLeft: 16,
+    paddingRight: 16,
+    paddingBottom: 14,
+    gap: 8,
   },
   controlBtn: {
     flexGrow: 1,
     flexShrink: 1,
-    width: '33%',
-    paddingTop: 12,
-    paddingBottom: 12,
-    paddingLeft: 10,
-    paddingRight: 10,
+    height: 38,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  playAllBtn: {
+    borderWidth: 1,
   },
   controlBtnText: {
-    fontSize: 13,
     textAlign: 'center',
+    fontWeight: '600',
   },
 })
 

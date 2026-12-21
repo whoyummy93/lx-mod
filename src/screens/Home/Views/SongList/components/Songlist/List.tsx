@@ -14,8 +14,8 @@ import Text from '@/components/common/Text'
 type FlatListType = FlatListProps<ListInfoItem>
 
 // const MAX_WIDTH = scaleSizeW(110)
-const MIN_WIDTH = scaleSizeW(110)
-const GAP = scaleSizeW(20)
+const MIN_WIDTH = scaleSizeW(170)
+const GAP = scaleSizeW(6)
 
 export interface ListProps {
   onRefresh: () => void
@@ -207,8 +207,6 @@ const styles = createStyle({
   },
   list: {
     flex: 1,
-    paddingLeft: 10,
-    paddingRight: 10,
   },
   footer: {
     textAlign: 'center',

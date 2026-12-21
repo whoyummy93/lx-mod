@@ -3,10 +3,10 @@ import { type NativeScrollEvent, type NativeSyntheticEvent, View, TouchableOpaci
 import Text from '@/components/common/Text'
 import { createStyle } from '@/utils/tools'
 import { type Lines } from 'lrc-file-parser'
-import { useTheme } from '@/store/theme/hook'
 import { BorderWidths } from '@/theme'
 import { formatPlayTime2 } from '@/utils'
 import { Icon } from '@/components/common/Icon'
+import { M, inset } from '@/theme/mimicry'
 
 
 export interface PlayLineType {
@@ -23,7 +23,6 @@ export interface PlayLineProps {
 const ANIMATION_DURATION = 300
 
 export default forwardRef<PlayLineType, PlayLineProps>(({ onPlayLine }, ref) => {
-  const theme = useTheme()
   const [scrollInfo, setScrollInfo] = useState<NativeSyntheticEvent<NativeScrollEvent>['nativeEvent'] | null>(null)
   const [listLayoutInfo, setListLayoutInfo] = useState<{ spaceHeight: number, lineHeights: number[] }>({ spaceHeight: 0, lineHeights: [] })
   const [lyricLines, setLyricLines] = useState<Lines>([])
@@ -82,11 +81,15 @@ export default forwardRef<PlayLineType, PlayLineProps>(({ onPlayLine }, ref) => 
   const timeLabel = formatPlayTime2(time / 1000)
   return (
     <Animated.View style={{ ...styles.playLine, opacity: opsAnim }}>
-      <Text style={styles.label} color={theme['c-primary-font']} size={13}>{timeLabel}</Text>
+      <View style={styles.labelBox}>
+        <Text style={styles.label} color={M.copper} size={11}>{timeLabel}</Text>
+      </View>
       <View style={styles.lineContent}>
-        <View style={{ ...styles.line, borderBottomColor: theme['c-primary-alpha-700'] }} />
-        <TouchableOpacity style={styles.button} onPress={handlePlayLine}>
-          <Icon name="play" color={theme['c-button-font']} size={18} />
+        <View style={styles.line} />
+        <TouchableOpacity style={styles.button} onPress={handlePlayLine} activeOpacity={0.7}>
+          <View style={styles.playDot}>
+            <Icon name="play" color={M.copper} size={14} />
+          </View>
         </TouchableOpacity>
       </View>
     </Animated.View>
@@ -104,13 +107,16 @@ const styles = createStyle({
     // paddingBottom: 5,
     // backgroundColor: 'rgba(0,0,0,0.1)',
   },
-  label: {
+  labelBox: {
     position: 'absolute',
-    right: 45,
-    bottom: 3,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
+    right: 46,
+    bottom: 4,
+    paddingHorizontal: 6,
+    paddingVertical: 1,
+    ...inset(10),
+  },
+  label: {
+    fontVariant: ['tabular-nums'],
   },
   lineContent: {
     // backgroundColor: 'rgba(0,0,0,0.1)',
@@ -126,11 +132,20 @@ const styles = createStyle({
     marginLeft: 30,
     borderBottomWidth: BorderWidths.normal2,
     borderStyle: 'dashed',
+    borderBottomColor: M.copperLine,
     flex: 1,
   },
   button: {
     flex: 0,
-    paddingLeft: 5,
+    paddingLeft: 6,
     paddingRight: 15,
+  },
+  // 铜色内凹圆播放键
+  playDot: {
+    ...inset(10),
+    width: 30,
+    height: 30,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 })

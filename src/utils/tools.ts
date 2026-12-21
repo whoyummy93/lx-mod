@@ -11,6 +11,7 @@ import { scaleSizeH, scaleSizeW, setSpText } from './pixelRatio'
 import { toOldMusicInfo } from './index'
 import { stringMd5 } from 'react-native-quick-md5'
 import { windowSizeTools } from '@/utils/windowSizeTools'
+import { registerSkinStyle } from '@/theme/skinPalette'
 
 
 // https://stackoverflow.com/a/47349998
@@ -518,8 +519,10 @@ export const createStyle = <T extends StyleSheet.NamedStyles<T>>(styles: T | Sty
   for (const [n, s] of Object.entries(newStyle)) {
     newStyle[n] = trasformeStyle(s)
   }
-  // @ts-expect-error
-  return StyleSheet.create(newStyle as StyleSheet.NamedStyles<T>)
+  const created = StyleSheet.create(newStyle as StyleSheet.NamedStyles<T>) as Record<string, Style>
+  // 拟声皮肤：登记样式，深/浅皮肤切换时就地改写其中的色板色值
+  registerSkinStyle(created)
+  return created as T
 }
 
 export const isHorizontalMode = (width: number, height: number): boolean => {

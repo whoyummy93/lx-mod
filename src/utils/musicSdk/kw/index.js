@@ -1,6 +1,7 @@
 import { httpFetch } from '../../request'
 import tipSearch from './tipSearch'
 import musicSearch from './musicSearch'
+import singerSearch from './singerSearch'
 import { formatSinger } from './util'
 import leaderboard from './leaderboard'
 import lyric from './lyric'
@@ -34,6 +35,7 @@ const kw = {
 
   tipSearch,
   musicSearch,
+  singerSearch,
   leaderboard,
   songList,
   hotSearch,

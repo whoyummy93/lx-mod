@@ -2,9 +2,9 @@ import { View } from 'react-native'
 
 import Button from '@/components/common/Button'
 import { type TagInfoItem } from '@/store/songlist/state'
-import { useTheme } from '@/store/theme/hook'
 import { createStyle } from '@/utils/tools'
 import Text from '@/components/common/Text'
+import { M, inset } from '@/theme/mimicry'
 
 export interface TagGroupProps {
   name: string
@@ -14,29 +14,28 @@ export interface TagGroupProps {
 }
 
 export default ({ name, list, onTagChange, activeId }: TagGroupProps) => {
-  const theme = useTheme()
   return (
     <View>
       {
         name
-          ? <Text style={styles.tagTypeTitle} color={theme['c-font-label']}>{name}</Text>
+          ? <Text style={styles.tagTypeTitle} size={11} color={M.text3}>{name}</Text>
           : null
       }
       <View style={styles.tagTypeList}>
         {list.map(item => (
           activeId == item.id
             ? (
-                <View style={{ ...styles.tagButton, backgroundColor: theme['c-button-background'] }} key={item.id}>
-                  <Text style={styles.tagButtonText} color={theme['c-primary-font-active']}>{item.name}</Text>
+                <View style={{ ...styles.tagButton, ...styles.tagButtonActive }} key={item.id}>
+                  <Text style={styles.tagButtonText} size={12} color={M.copper}>{item.name}</Text>
                 </View>
               )
             : (
                 <Button
-                  style={{ ...styles.tagButton, backgroundColor: theme['c-button-background'] }}
+                  style={{ ...styles.tagButton, ...inset(15) }}
                   key={item.id}
                   onPress={() => { onTagChange(item.name, item.id) }}
                 >
-                  <Text style={styles.tagButtonText} color={theme['c-font']} >{item.name}</Text>
+                  <Text style={styles.tagButtonText} size={12} color={M.text2} >{item.name}</Text>
                 </Button>
               )
 
@@ -47,25 +46,30 @@ export default ({ name, list, onTagChange, activeId }: TagGroupProps) => {
 }
 
 const styles = createStyle({
+  // 拟物皮肤：标签抽屉（胶囊 chip，选中铜色描边）
   tagTypeTitle: {
-    marginTop: 15,
+    marginTop: 16,
     marginBottom: 10,
+    letterSpacing: 1,
   },
   tagTypeList: {
     flexDirection: 'row',
     flexWrap: 'wrap',
   },
   tagButton: {
-    // marginRight: 10,
-    borderRadius: 4,
-    marginRight: 10,
-    marginBottom: 10,
+    marginRight: 8,
+    marginBottom: 8,
+  },
+  tagButtonActive: {
+    backgroundColor: M.ink2,
+    borderWidth: 1,
+    borderColor: M.copperDeep,
+    borderRadius: 15,
   },
   tagButtonText: {
-    fontSize: 13,
     paddingLeft: 12,
     paddingRight: 12,
-    paddingTop: 8,
-    paddingBottom: 8,
+    paddingTop: 7,
+    paddingBottom: 7,
   },
 })

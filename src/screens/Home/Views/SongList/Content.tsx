@@ -1,6 +1,7 @@
 import { getSongListSetting, saveSongListSetting } from '@/utils/data'
 import { useEffect, useRef } from 'react'
 import { StyleSheet, View } from 'react-native'
+import { M } from '@/theme/mimicry'
 
 // import List from './List/List'
 import HeaderBar, { type HeaderBarProps, type HeaderBarType } from './HeaderBar'
@@ -58,7 +59,9 @@ export default () => {
         onTagChange={handleTagChange}
         onSourceChange={handleSourceChange}
       />
-      <List ref={listRef} />
+      <View style={styles.listContent}>
+        <List ref={listRef} />
+      </View>
     </View>
   )
 }
@@ -67,6 +70,14 @@ const styles = StyleSheet.create({
   container: {
     position: 'relative',
     flex: 1,
+    backgroundColor: M.ink0,
+  },
+  // 拟物皮肤：列表区水平 padding 10（收窄，让封面横向占比更大）
+  listContent: {
+    flex: 1,
+    paddingLeft: 10,
+    paddingRight: 10,
+    paddingBottom: 8,
   },
 })
 

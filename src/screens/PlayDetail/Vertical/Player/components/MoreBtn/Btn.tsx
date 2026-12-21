@@ -1,11 +1,11 @@
-import { TouchableOpacity } from 'react-native'
+import { Pressable } from 'react-native'
 import { Icon } from '@/components/common/Icon'
 import { createStyle } from '@/utils/tools'
-import { useTheme } from '@/store/theme/hook'
 import { scaleSizeW } from '@/utils/pixelRatio'
+import { M, inset } from '@/theme/mimicry'
 
-export const BTN_WIDTH = scaleSizeW(36)
-export const BTN_ICON_SIZE = 24
+export const BTN_WIDTH = scaleSizeW(40)
+export const BTN_ICON_SIZE = 18
 
 export default ({ icon, color, onPress, onLongPress }: {
   icon: string
@@ -13,22 +13,28 @@ export default ({ icon, color, onPress, onLongPress }: {
   onPress: () => void
   onLongPress?: () => void
 }) => {
-  const theme = useTheme()
   return (
-    <TouchableOpacity style={{ ...styles.cotrolBtn, width: BTN_WIDTH, height: BTN_WIDTH }} activeOpacity={0.5} onPress={onPress} onLongPress={onLongPress}>
-      <Icon name={icon} color={color ?? theme['c-font-label']} size={BTN_ICON_SIZE} />
-    </TouchableOpacity>
+    <Pressable
+      style={({ pressed }) => [styles.cotrolBtn, pressed ? styles.pressed : null]}
+      onPress={onPress}
+      onLongPress={onLongPress}
+      hitSlop={6}
+    >
+      <Icon name={icon} color={color ?? M.text2} size={BTN_ICON_SIZE} />
+    </Pressable>
   )
 }
 
 const styles = createStyle({
+  // 40 内凹圆
   cotrolBtn: {
-    marginLeft: 5,
+    ...inset(999),
+    width: BTN_WIDTH,
+    height: BTN_WIDTH,
     justifyContent: 'center',
     alignItems: 'center',
-
-    // backgroundColor: '#ccc',
-    shadowOpacity: 1,
-    textShadowRadius: 1,
+  },
+  pressed: {
+    opacity: 0.75,
   },
 })

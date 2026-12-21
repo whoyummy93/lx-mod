@@ -118,7 +118,7 @@ export const getTheme = async() => {
   //   // : 'china_ink'
   //   : settingState.setting['theme.id']
   let themeId = settingState.setting['common.isAutoTheme'] && shouldUseDarkColors
-    ? 'black'
+    ? settingState.setting['theme.darkId']
     : settingState.setting['theme.id']
   // themeId = 'naruto'
   // themeId = 'pink'
@@ -128,10 +128,16 @@ export const getTheme = async() => {
     userThemes = await getUserTheme()
     theme = userThemes.find(theme => theme.id == themeId)
     if (!theme) {
-      themeId = settingState.setting['theme.id'] == 'auto' && shouldUseDarkColors ? 'black' : 'green'
-      theme = themes.find(theme => theme.id == themeId) as LX.Theme
+      // 主题 id 无效（设置迁移、主题被删除、主题 id 不属于内置主题）时逐级回退，
+      // 最后兜底第一个内置主题，避免返回 undefined 导致启动黑屏
+      themeId = settingState.setting['common.isAutoTheme'] && shouldUseDarkColors
+        ? settingState.setting['theme.darkId']
+        : settingState.setting['theme.lightId']
+      theme = themes.find(theme => theme.id == themeId) ??
+        themes.find(theme => theme.id === 'mimicry') ??
+        themes[0]
     }
   }
 
-  return theme
+  return theme as LX.Theme
 }

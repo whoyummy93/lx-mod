@@ -5,18 +5,22 @@ import type { Source as SongListSource } from '@/store/search/songlist/state'
 import MusicList, { type MusicListType } from './MusicList'
 import BlankView, { type BlankViewType } from './BlankView'
 import SonglistList from './SonglistList'
+import SingerList, { type SingerListType } from './SingerList'
 
 interface ListProps {
   onSearch: (keyword: string) => void
+  /** 点击歌手：切回歌曲搜索 */
+  onPickSinger: (name: string) => void
 }
 export interface ListType {
   loadList: (text: string, source: MusicSource | SongListSource, type: SearchState['searchType']) => void
 }
 
-export default forwardRef<ListType, ListProps>(({ onSearch }, ref) => {
+export default forwardRef<ListType, ListProps>(({ onSearch, onPickSinger }, ref) => {
   const [listType, setListType] = useState<SearchState['searchType']>('music')
   const [showBlankView, setShowListView] = useState(true)
   const listRef = useRef<MusicListType>(null)
+  const singerListRef = useRef<SingerListType>(null)
   const blankViewRef = useRef<BlankViewType>(null)
 
   useImperativeHandle(ref, () => ({
@@ -26,7 +30,8 @@ export default forwardRef<ListType, ListProps>(({ onSearch }, ref) => {
         setListType(type)
         // const listDetailInfo = searchMusicState.listDetailInfo
         requestAnimationFrame(() => {
-          listRef.current?.loadList(text, source)
+          if (type == 'singer') singerListRef.current?.loadList(text, source)
+          else listRef.current?.loadList(text, source)
         })
       } else {
         setShowListView(true)
@@ -40,8 +45,10 @@ export default forwardRef<ListType, ListProps>(({ onSearch }, ref) => {
   return (
     showBlankView
       ? <BlankView ref={blankViewRef} onSearch={onSearch} />
-      : listType == 'songlist'
-        ? <SonglistList ref={listRef} />
-        : <MusicList ref={listRef} />
+      : listType == 'singer'
+        ? <SingerList ref={singerListRef} onPickSinger={onPickSinger} />
+        : listType == 'songlist'
+          ? <SonglistList ref={listRef} />
+          : <MusicList ref={listRef} />
   )
 })

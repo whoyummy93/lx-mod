@@ -18,7 +18,7 @@ const defaultSetting: LX.AppSetting = {
   'player.startupAutoPlay': false,
   'player.startupPushPlayDetailScreen': false,
   'player.togglePlayMethod': 'listLoop',
-  'player.playQuality': '128k',
+  'player.playQuality': 'flac',
   'player.isSavePlayTime': false,
   'player.volume': 1,
   'player.playbackRate': 1,
@@ -55,7 +55,7 @@ const defaultSetting: LX.AppSetting = {
   'desktopLyric.style.fontSize': 180,
   'desktopLyric.style.opacity': 100,
   'desktopLyric.style.lyricUnplayColor': 'rgba(255, 255, 255, 1)',
-  'desktopLyric.style.lyricPlayedColor': 'rgba(7, 197, 86, 1)',
+  'desktopLyric.style.lyricPlayedColor': 'rgba(216, 161, 94, 1)',
   'desktopLyric.style.lyricShadowColor': 'rgba(0, 0, 0, 0.6)',
 
   'search.isShowHotSearch': false,
@@ -73,19 +73,16 @@ const defaultSetting: LX.AppSetting = {
   'sync.enable': false,
 
   // 'theme.id': 'blue_plus',
-  'theme.id': 'green',
+  // 拟声风为主默认主题（见 docs/MIMICRY_SKIN.md）
+  'theme.id': 'mimicry',
   'theme.lightId': 'green',
-  'theme.darkId': 'black',
+  'theme.darkId': 'mimicry',
   'theme.hideBgDark': false,
   'theme.dynamicBg': false,
   'theme.fontShadow': false,
 }
 
 
-// 使用新年皮肤
-if (new Date().getMonth() < 2) {
-  defaultSetting['theme.id'] = 'happy_new_year'
-  defaultSetting['desktopLyric.style.lyricPlayedColor'] = 'rgba(255, 18, 34, 1)'
-}
-
+// 注：原版「新年皮肤」强制覆盖逻辑已移除，避免 1-2 月把默认主题覆盖成 happy_new_year，
+// 从而让拟声主题始终作为开箱默认外观。
 export default defaultSetting

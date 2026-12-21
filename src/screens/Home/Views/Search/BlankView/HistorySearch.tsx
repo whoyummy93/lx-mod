@@ -4,10 +4,10 @@ import { type InitState } from '@/store/hotSearch/state'
 import Button from '@/components/common/Button'
 import Text from '@/components/common/Text'
 import { createStyle } from '@/utils/tools'
-import { useTheme } from '@/store/theme/hook'
 import { useI18n } from '@/lang'
 import { clearHistoryList, getSearchHistory, removeHistoryWord } from '@/core/search/search'
 import { Icon } from '@/components/common/Icon'
+import { M, inset } from '@/theme/mimicry'
 
 
 export type List = NonNullable<InitState['sourceList'][keyof InitState['sourceList']]>
@@ -17,14 +17,13 @@ const ListItem = ({ keyword, onSearch, onRemove }: {
   onSearch: (keyword: string) => void
   onRemove: (keyword: string) => void
 }) => {
-  const theme = useTheme()
   return (
     <Button
-      style={{ ...styles.button, backgroundColor: theme['c-button-background'] }}
+      style={styles.button}
       onPress={() => { onSearch(keyword) }}
       onLongPress={() => { onRemove(keyword) }}
     >
-      <Text color={theme['c-button-font']} size={13}>{keyword}</Text>
+      <Text color={M.text2} size={12}>{keyword}</Text>
     </Button>
   )
 }
@@ -41,7 +40,6 @@ export default forwardRef<HistorySearchType, HistorySearchProps>((props, ref) =>
   const [list, setList] = useState<List>([])
   const isUnmountedRef = useRef(false)
   const t = useI18n()
-  const theme = useTheme()
 
   useEffect(() => {
     isUnmountedRef.current = false
@@ -79,9 +77,9 @@ export default forwardRef<HistorySearchType, HistorySearchProps>((props, ref) =>
       ? (
           <View>
             <View style={styles.titleContent}>
-              <Text size={16}>{t('search_history_search')}</Text>
+              <Text size={12} color={M.text3} style={styles.title}>{t('search_history_search')}</Text>
               <TouchableOpacity onPress={handleClear} style={styles.titleBtn}>
-                <Icon name="eraser" color={theme['c-300']} size={14} />
+                <Icon name="eraser" color={M.text3} size={14} />
               </TouchableOpacity>
             </View>
             <View style={styles.list}>
@@ -103,8 +101,7 @@ const styles = createStyle({
     alignItems: 'center',
   },
   title: {
-    // paddingLeft: 15,
-    // paddingBottom: 5,
+    letterSpacing: 1,
   },
   titleBtn: {
     marginLeft: 10,
@@ -117,14 +114,14 @@ const styles = createStyle({
     flexWrap: 'wrap',
     // paddingBottom: 15,
   },
+  // 拟物皮肤：胶囊 chip（inset(15)，按 30 高取半高圆角）
   button: {
-    textAlign: 'center',
-    paddingLeft: 10,
-    paddingRight: 10,
-    paddingTop: 5,
-    paddingBottom: 5,
-    borderRadius: 4,
-    marginRight: 10,
+    ...inset(15),
+    paddingLeft: 14,
+    paddingRight: 14,
+    paddingTop: 7,
+    paddingBottom: 7,
+    marginRight: 8,
     marginTop: 8,
   },
 })

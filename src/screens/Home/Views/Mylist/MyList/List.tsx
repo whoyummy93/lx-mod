@@ -3,7 +3,6 @@ import { View, TouchableOpacity, FlatList, type NativeScrollEvent, type NativeSy
 
 import { Icon } from '@/components/common/Icon'
 
-import { useTheme } from '@/store/theme/hook'
 import { useActiveListId, useListFetching, useMyList } from '@/store/list/hook'
 import { createStyle } from '@/utils/tools'
 import { LIST_SCROLL_POSITION_KEY } from '@/config/constant'
@@ -13,10 +12,11 @@ import Text from '@/components/common/Text'
 import { type Position } from './ListMenu'
 import { scaleSizeH } from '@/utils/pixelRatio'
 import Loading from '@/components/common/Loading'
+import { M, activeMark } from '@/theme/mimicry'
 
 type FlatListType = FlatListProps<LX.List.MyListInfo>
 
-const ITEM_HEIGHT = scaleSizeH(40)
+const ITEM_HEIGHT = scaleSizeH(44)
 
 const ListItem = memo(({ item, index, activeId, onPress, onShowMenu }: {
   onPress: (item: LX.List.MyListInfo) => void
@@ -25,7 +25,6 @@ const ListItem = memo(({ item, index, activeId, onPress, onShowMenu }: {
   item: LX.List.MyListInfo
   onShowMenu: (item: LX.List.MyListInfo, index: number, position: { x: number, y: number, w: number, h: number }) => void
 }) => {
-  const theme = useTheme()
   const moreButtonRef = useRef<TouchableOpacity>(null)
   const fetching = useListFetching(item.id)
 
@@ -45,18 +44,14 @@ const ListItem = memo(({ item, index, activeId, onPress, onShowMenu }: {
   }
 
   return (
-    <View style={{ ...styles.listItem, height: ITEM_HEIGHT }}>
-      {
-        active
-          ? <Icon style={styles.listActiveIcon} name="chevron-right" size={12} color={theme['c-primary-font']} />
-          : null
-      }
-      { fetching ? <Loading color={active ? theme['c-primary-font'] : theme['c-font']} style={styles.loading} /> : null }
+    <View style={{ ...styles.listItem, height: ITEM_HEIGHT, backgroundColor: active ? M.ink2 : 'rgba(0,0,0,0)' }}>
+      <View style={active ? styles.activeBar : styles.barSpace} />
+      { fetching ? <Loading color={M.text2} style={styles.loading} /> : null }
       <TouchableOpacity style={styles.listName} onPress={handlePress}>
-        <Text numberOfLines={1} color={active ? theme['c-primary-font'] : theme['c-font']}>{item.name}</Text>
+        <Text numberOfLines={1} size={14} color={active ? M.copper : M.text2}>{item.name}</Text>
       </TouchableOpacity>
       <TouchableOpacity onPress={handleShowMenu} ref={moreButtonRef} style={styles.listMoreBtn}>
-        <Icon name="dots-vertical" color={theme['c-350']} size={12} />
+        <Icon name="dots-vertical" color={M.text3} size={12} />
       </TouchableOpacity>
     </View>
   )
@@ -139,38 +134,41 @@ const styles = createStyle({
   container: {
     flexShrink: 1,
     flexGrow: 0,
+    backgroundColor: M.ink0,
   },
   // listContainer: {
   //   // borderBottomWidth: BorderWidths.normal2,
   // },
 
+  // 拟物皮肤：我的歌单抽屉行（选中 M.ink2 抬起底 + 铜色竖条）
   listItem: {
     height: 'auto',
     flexDirection: 'row',
     alignItems: 'center',
-    paddingRight: 5,
-    paddingLeft: 5,
-    // borderBottomWidth: BorderWidths.normal,
+    marginLeft: 10,
+    marginRight: 10,
+    paddingRight: 4,
+    paddingLeft: 4,
+    borderRadius: 14,
   },
-  listActiveIcon: {
-    // width: 18,
-    marginLeft: 3,
-    // paddingRight: 5,
-    textAlign: 'center',
+  activeBar: {
+    ...activeMark,
+    marginRight: 6,
+  },
+  barSpace: {
+    width: 3,
+    height: 16,
+    marginRight: 6,
   },
   loading: {
-    marginLeft: 5,
+    marginLeft: 4,
   },
   listName: {
     height: '100%',
-    // height: 46,
-    // paddingTop: 12,
-    // paddingBottom: 12,
     justifyContent: 'center',
     flexGrow: 1,
     flexShrink: 1,
-    paddingLeft: 5,
-    // backgroundColor: 'rgba(0,0,0,0.1)',
+    paddingLeft: 4,
   },
   // listNameText: {
   //   // height: 46,

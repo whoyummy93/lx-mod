@@ -2,10 +2,9 @@ import { forwardRef, useImperativeHandle, useMemo, useRef, useState } from 'reac
 import { ScrollView, TouchableOpacity } from 'react-native'
 import songlistState, { type SortInfo, type Source } from '@/store/songlist/state'
 import { useI18n } from '@/lang'
-import { useTheme } from '@/store/theme/hook'
 import Text from '@/components/common/Text'
 import { createStyle } from '@/utils/tools'
-import { BorderWidths } from '@/theme'
+import { M } from '@/theme/mimicry'
 
 export interface SortTabProps {
   onSortChange: (id: string) => void
@@ -20,7 +19,6 @@ export default forwardRef<SortTabType, SortTabProps>(({ onSortChange }, ref) => 
   const [sortList, setSortList] = useState<SortInfo[]>([])
   const [activeId, setActiveId] = useState<SortInfo['id']>('')
   const t = useI18n()
-  const theme = useTheme()
   const scrollViewRef = useRef<ScrollView>(null)
 
   useImperativeHandle(ref, () => ({
@@ -45,7 +43,7 @@ export default forwardRef<SortTabType, SortTabProps>(({ onSortChange }, ref) => 
       {
         sorts.map(s => (
           <TouchableOpacity style={styles.button} onPress={() => { handleSortChange(s.id) }} key={s.id}>
-            <Text style={{ ...styles.buttonText, borderBottomColor: activeId == s.id ? theme['c-primary-background-active'] : 'transparent' }} color={activeId == s.id ? theme['c-primary-font-active'] : theme['c-font']}>{s.label}</Text>
+            <Text style={{ ...styles.buttonText, borderBottomColor: activeId == s.id ? M.copper : 'transparent' }} color={activeId == s.id ? M.copper : M.text2} size={13}>{s.label}</Text>
           </TouchableOpacity>
         ))
       }
@@ -71,11 +69,10 @@ const styles = createStyle({
     // backgroundColor: 'rgba(0,0,0,0.1)',
   },
   buttonText: {
-    // height: 38,
-    // lineHeight: 38,
     textAlign: 'center',
     paddingHorizontal: 2,
     paddingVertical: 3,
-    borderBottomWidth: BorderWidths.normal3,
+    borderBottomWidth: 2,
+    fontWeight: '600',
   },
 })

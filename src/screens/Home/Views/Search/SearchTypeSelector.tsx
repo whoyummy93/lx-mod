@@ -5,18 +5,18 @@ import { createStyle } from '@/utils/tools'
 import { type SearchType } from '@/store/search/state'
 import { useI18n } from '@/lang'
 import Text from '@/components/common/Text'
-import { useTheme } from '@/store/theme/hook'
 import { getSearchSetting } from '@/utils/data'
-import { BorderWidths } from '@/theme'
+import { M } from '@/theme/mimicry'
 
 const SEARCH_TYPE_LIST = [
   'music',
   'songlist',
+  // 'singer',  // 歌手搜索：接口与页面已就绪（store/search/singer、core/search/singer、SingerList.tsx），
+  //             // 需要时放开这一行即可，无需其它改动。
 ] as const
 
 export default () => {
   const t = useI18n()
-  const theme = useTheme()
   const [type, setType] = useState<SearchType>('music')
 
   useEffect(() => {
@@ -39,7 +39,7 @@ export default () => {
       {
         list.map(t => (
           <TouchableOpacity style={styles.button} onPress={() => { handleTypeChange(t.id) }} key={t.id}>
-            <Text style={{ ...styles.buttonText, borderBottomColor: type == t.id ? theme['c-primary-background-active'] : 'transparent' }} color={type == t.id ? theme['c-primary-font-active'] : theme['c-font']}>{t.label}</Text>
+            <Text style={{ ...styles.buttonText, borderBottomColor: type == t.id ? M.copper : 'transparent' }} color={type == t.id ? M.copper : M.text2} size={13}>{t.label}</Text>
           </TouchableOpacity>
         ))
       }
@@ -66,15 +66,12 @@ const styles = createStyle({
     // backgroundColor: 'rgba(0,0,0,0.1)',
   },
   buttonText: {
-    // height: 38,
-    // lineHeight: 38,
     textAlign: 'center',
     paddingLeft: 2,
     paddingRight: 2,
-    // paddingTop: 10,
     paddingTop: 3,
     paddingBottom: 3,
-    borderBottomWidth: BorderWidths.normal3,
-    // width: 80,
+    borderBottomWidth: 2,
+    fontWeight: '600',
   },
 })

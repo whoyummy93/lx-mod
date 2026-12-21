@@ -8,6 +8,7 @@ import ListMusicAdd, { type MusicAddModalType as ListMusicAddType } from '@/comp
 import MultipleModeBar, { type MultipleModeBarType, type SelectMode } from './MultipleModeBar'
 import { clearMusicUrl, handleDislikeMusic, handlePlay, handlePlayLater, handleShare, handleShowMusicSourceDetail } from './listAction'
 import { createStyle } from '@/utils/tools'
+import { M } from '@/theme/mimicry'
 
 export interface OnlineListProps {
   onRefresh: ListProps['onRefresh']
@@ -120,9 +121,14 @@ export default forwardRef<OnlineListType, OnlineListProps>(({
 
 
 const styles = createStyle({
+  // 拟物皮肤：列表容器 M.ink1 + radius 22 + 1px M.line（规范 4.3）
   container: {
     flex: 1,
     overflow: 'hidden',
+    backgroundColor: M.ink1,
+    borderRadius: 22,
+    borderWidth: 1,
+    borderColor: M.line,
   },
   list: {
     flex: 1,

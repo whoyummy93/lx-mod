@@ -3,6 +3,7 @@ import Text from '@/components/common/Text'
 import { useI18n } from '@/lang'
 import { createStyle } from '@/utils/tools'
 import { forwardRef, useImperativeHandle, useState } from 'react'
+import { M, inset } from '@/theme/mimicry'
 
 
 export interface CurrentTagBtnProps {
@@ -25,8 +26,8 @@ export default forwardRef<CurrentTagBtnType, CurrentTagBtnProps>(({ onShowList }
   }))
 
   return (
-    <Button style={styles.btn} onPress={onShowList}>
-      <Text style={styles.sourceMenu}>{name}</Text>
+    <Button style={{ ...styles.btn, ...inset(15) }} onPress={onShowList}>
+      <Text style={styles.sourceMenu} size={12} color={M.text2} numberOfLines={1}>{name}</Text>
     </Button>
   )
 })
@@ -34,8 +35,10 @@ export default forwardRef<CurrentTagBtnType, CurrentTagBtnProps>(({ onShowList }
 
 const styles = createStyle({
   btn: {
-    paddingLeft: 15,
-    paddingRight: 15,
+    height: 30,
+    paddingLeft: 12,
+    paddingRight: 12,
+    marginRight: 8,
     justifyContent: 'center',
   },
   sourceMenu: {

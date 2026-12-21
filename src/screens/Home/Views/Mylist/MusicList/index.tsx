@@ -8,6 +8,7 @@ import ListMusicAdd, { type MusicAddModalType as ListMusicAddType } from '@/comp
 import ListMusicMultiAdd, { type MusicMultiAddModalType as ListAddMultiType } from '@/components/MusicMultiAddModal'
 import { createStyle } from '@/utils/tools'
 import { type LayoutChangeEvent, View } from 'react-native'
+import { M } from '@/theme/mimicry'
 import ActiveList, { type ActiveListType } from './ActiveList'
 import MultipleModeBar, { type SelectMode, type MultipleModeBarType } from './MultipleModeBar'
 import ListSearchBar, { type ListSearchBarType } from './ListSearchBar'
@@ -135,7 +136,7 @@ export default () => {
           onExitSearch={handleExitSearch}
         />
       </View>
-      <View style={{ flex: 1 }} onLayout={onLayout}>
+      <View style={styles.listContent} onLayout={onLayout}>
         <List
           ref={listRef}
           onShowMenu={showMenu}
@@ -180,5 +181,18 @@ const styles = createStyle({
   container: {
     flex: 1,
     flexDirection: 'column',
+    backgroundColor: M.ink0,
+  },
+  // 拟物皮肤：本地音乐列表容器（M.ink1 + radius 22 + 1px M.line）
+  listContent: {
+    flex: 1,
+    marginLeft: 18,
+    marginRight: 18,
+    marginBottom: 8,
+    backgroundColor: M.ink1,
+    borderRadius: 22,
+    borderWidth: 1,
+    borderColor: M.line,
+    overflow: 'hidden',
   },
 })

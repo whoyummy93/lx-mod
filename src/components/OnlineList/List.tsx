@@ -13,6 +13,7 @@ import { useI18n } from '@/lang'
 import Text from '@/components/common/Text'
 import { handlePlay } from './listAction'
 import { useSettingValue } from '@/store/setting/hook'
+import { M } from '@/theme/mimicry'
 
 type FlatListType = FlatListProps<LX.Music.MusicInfoOnline>
 
@@ -261,7 +262,6 @@ const Footer = ({ label, onLoadMore }: {
   label: FooterLabel
   onLoadMore: () => void
 }) => {
-  const theme = useTheme()
   const t = useI18n()
   const handlePress = () => {
     if (label != 'list_error') return
@@ -271,7 +271,7 @@ const Footer = ({ label, onLoadMore }: {
     label
       ? (
           <View>
-            <Text onPress={handlePress} style={styles.footer} color={theme['c-font-label']}>{t(label)}</Text>
+            <Text onPress={handlePress} style={styles.footer} color={M.text3}>{t(label)}</Text>
           </View>
         )
       : null
@@ -288,7 +288,8 @@ const styles = createStyle({
   },
   footer: {
     textAlign: 'center',
-    padding: 10,
+    padding: 12,
+    fontSize: 11,
   },
 })
 

@@ -1,14 +1,19 @@
 import { memo } from 'react'
-import { View, Platform, TouchableOpacity } from 'react-native'
+import { View, TouchableOpacity } from 'react-native'
 import { createStyle } from '@/utils/tools'
 import { type ListInfoItem } from '@/store/songlist/state'
 import Text from '@/components/common/Text'
 import { scaleSizeW } from '@/utils/pixelRatio'
 import { NAV_SHEAR_NATIVE_IDS } from '@/config/constant'
-import { useTheme } from '@/store/theme/hook'
 import Image from '@/components/common/Image'
+import { M, neu } from '@/theme/mimicry'
 
-const gap = scaleSizeW(15)
+const gap = scaleSizeW(4)
+// 拟物皮肤：卡片内 padding 与封面圆角（规范 4.3 / 5 节）
+// 收紧外边距，让封面横向尽量铺满两列格子
+const CARD_PADDING = 5
+const CARD_MARGIN = 2
+
 export default memo(({ item, index, width, showSource, onPress }: {
   item: ListInfoItem
   index: number
@@ -16,69 +21,70 @@ export default memo(({ item, index, width, showSource, onPress }: {
   width: number
   onPress: (item: ListInfoItem, index: number) => void
 }) => {
-  const theme = useTheme()
   const itemWidth = width - gap
+  const coverSize = itemWidth - CARD_PADDING * 2
+  const metaText = [item.total ? `${item.total}首` : '', item.play_count ? `${item.play_count}播放` : ''].filter(Boolean).join(' · ')
   const handlePress = () => {
     onPress(item, index)
   }
   return (
     item.source
       ? (
-          <View style={{ ...styles.listItem, width: itemWidth }}>
-            <View style={{ ...styles.listItemImg, backgroundColor: theme['c-content-background'] }}>
-              <TouchableOpacity activeOpacity={0.5} onPress={handlePress}>
-                <Image url={item.img} nativeID={`${NAV_SHEAR_NATIVE_IDS.songlistDetail_pic}_from_${item.id}`} style={{ width: itemWidth, height: itemWidth, borderRadius: 4 }} />
-                { showSource ? <Text style={styles.sourceLabel} size={9} color="#fff" >{item.source}</Text> : null }
-              </TouchableOpacity>
-            </View>
-            <TouchableOpacity activeOpacity={0.5} onPress={handlePress}>
-              <Text style={styles.listItemTitle} numberOfLines={ 2 }>{item.name}</Text>
+          <View style={{ ...styles.card, width: itemWidth, ...neu(20) }}>
+            <TouchableOpacity activeOpacity={0.6} onPress={handlePress}>
+              <View style={styles.coverWrap}>
+                <Image
+                  url={item.img}
+                  nativeID={`${NAV_SHEAR_NATIVE_IDS.songlistDetail_pic}_from_${item.id}`}
+                  style={{ width: coverSize, height: coverSize, borderRadius: 14 }}
+                />
+                { showSource ? <Text style={styles.sourceLabel} size={9} color={M.text2} >{item.source}</Text> : null }
+              </View>
+            </TouchableOpacity>
+            <TouchableOpacity activeOpacity={0.6} onPress={handlePress}>
+              <Text style={styles.listItemTitle} size={14} color={M.text} numberOfLines={ 2 }>{item.name}</Text>
+              { item.author || metaText
+                ? <Text style={styles.listItemSubTitle} size={11} color={M.text2} numberOfLines={ 1 }>{item.author || metaText}</Text>
+                : null }
+              { item.author && metaText
+                ? <Text style={styles.listItemMeta} size={10} color={M.text3} numberOfLines={ 1 }>{metaText}</Text>
+                : null }
             </TouchableOpacity>
             {/* <Text>{JSON.stringify(item)}</Text> */}
           </View>
         )
-      : <View style={{ ...styles.listItem, width: itemWidth }} />
+      : <View style={{ ...styles.card, width: itemWidth, opacity: 0 }} />
   )
 })
 
 const styles = createStyle({
-  listItem: {
-    // width: 90,
-    margin: 10,
+  card: {
+    margin: CARD_MARGIN,
+    padding: CARD_PADDING,
   },
-  listItemImg: {
-    // backgroundColor: '#eee',
-    borderRadius: 4,
-    marginBottom: 5,
+  coverWrap: {
+    borderRadius: 14,
     overflow: 'hidden',
-    ...Platform.select({
-      ios: {
-        shadowColor: '#000',
-        shadowOffset: {
-          width: 0,
-          height: 1,
-        },
-        shadowOpacity: 0.20,
-        shadowRadius: 1.41,
-      },
-      android: {
-        elevation: 2,
-      },
-    }),
+    backgroundColor: M.ink3,
   },
   sourceLabel: {
-    paddingLeft: 4,
+    paddingLeft: 5,
     paddingBottom: 2,
-    paddingRight: 4,
+    paddingRight: 5,
     position: 'absolute',
     top: 0,
     right: 0,
-    borderBottomLeftRadius: 3,
-    backgroundColor: 'rgba(0, 0, 0, 0.3)',
+    borderBottomLeftRadius: 10,
+    backgroundColor: 'rgba(13,16,19,0.7)',
   },
   listItemTitle: {
-    fontSize: 12,
-    // overflow: 'hidden',
-    marginBottom: 5,
+    marginTop: 7,
+    fontWeight: '500',
+  },
+  listItemSubTitle: {
+    marginTop: 3,
+  },
+  listItemMeta: {
+    marginTop: 2,
   },
 })

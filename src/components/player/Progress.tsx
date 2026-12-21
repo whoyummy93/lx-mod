@@ -2,17 +2,29 @@ import { memo, useCallback, useEffect, useRef, useState } from 'react'
 import { View, PanResponder } from 'react-native'
 import { useDrag } from '@/utils/hooks'
 import { createStyle } from '@/utils/tools'
-import { useTheme } from '@/store/theme/hook'
-// import { scaleSizeW } from '@/utils/pixelRatio'
-// import { AppColors } from '@/theme'
+import { M } from '@/theme/mimicry'
 
 
-const DefaultBar = memo(() => {
-  // const theme = useTheme()
+// 拟物配色（令牌按深/浅皮肤取色，render 时求值）
+const skin = () => ({
+  track: M.track,
+  buffer: M.buffer,
+  fill: M.copper,
+  dragTrack: M.dragTrack,
+  dragFill: M.dragFill,
+  thumb: M.copper,
+})
 
+interface BarProps {
+  barHeight?: number
+}
+
+const DefaultBar = memo(({ barHeight, trackColor, hideTrack }: BarProps & { trackColor?: string, hideTrack?: boolean }) => {
+  if (hideTrack) return null
   return <View style={{
     ...styles.progressBar,
-    // backgroundColor: theme['c-primary-light-200-alpha-900'],
+    height: barHeight ?? '100%',
+    backgroundColor: trackColor ?? skin().track,
     position: 'absolute',
     width: '100%',
     left: 0,
@@ -20,10 +32,17 @@ const DefaultBar = memo(() => {
   }}></View>
 })
 
-const BufferedBar = memo(({ progress }: { progress: number }) => {
-  // console.log(bufferedProgress)
-  const theme = useTheme()
-  return <View style={{ ...styles.progressBar, backgroundColor: theme['c-primary-light-600-alpha-900'], position: 'absolute', width: `${progress * 100}%`, left: 0, top: 0 }}></View>
+const BufferedBar = memo(({ progress, barHeight, hideBuffered }: BarProps & { progress: number, hideBuffered?: boolean }) => {
+  if (hideBuffered) return null
+  return <View style={{
+    ...styles.progressBar,
+    height: barHeight ?? '100%',
+    backgroundColor: skin().buffer,
+    position: 'absolute',
+    width: `${progress * 100}%`,
+    left: 0,
+    top: 0,
+  }}></View>
 })
 
 const PreassBar = memo(({ onDragState, setDragProgress, onSetProgress }: {
@@ -37,29 +56,21 @@ const PreassBar = memo(({ onDragState, setDragProgress, onSetProgress }: {
     onDragEnd,
     onDrag,
   } = useDrag(onSetProgress, onDragState, setDragProgress)
-  // const handlePress = useCallback((event: GestureResponderEvent) => {
-  //   onPress(event.nativeEvent.locationX)
-  // }, [onPress])
 
   const panResponder = useRef(
     PanResponder.create({
       onStartShouldSetPanResponderCapture: (evt, gestureState) => true,
       onMoveShouldSetPanResponderCapture: (evt, gestureState) => true,
 
-      // onMoveShouldSetPanResponder: () => true,
       onPanResponderMove: (evt, gestureState) => {
         onDrag(gestureState.dx)
       },
       onPanResponderGrant: (evt, gestureState) => {
-        // console.log(evt.nativeEvent.locationX, gestureState)
         onDragStart(gestureState.dx, evt.nativeEvent.locationX)
       },
       onPanResponderRelease: () => {
         onDragEnd()
       },
-      // onPanResponderTerminate: (evt, gestureState) => {
-      //   onDragEnd()
-      // },
     }),
   ).current
 
@@ -67,15 +78,20 @@ const PreassBar = memo(({ onDragState, setDragProgress, onSetProgress }: {
 })
 
 
-export const ProgressPlain = ({ progress, duration, buffered, paddingTop }: {
+export const ProgressPlain = ({ progress, duration, buffered, paddingTop, barHeight, showThumb = true, trackColor, hideTrack, hideBuffered }: {
   progress: number
   duration: number
   buffered: number
   paddingTop?: number
+  barHeight?: number
+  /** 是否显示拖拽圆点（迷你播放栏建议关掉，否则圆点会戳出细槽） */
+  showThumb?: boolean
+  trackColor?: string
+  /** 隐藏未播放的底槽，只留已播放的进度线（更干净） */
+  hideTrack?: boolean
+  /** 隐藏缓冲进度 */
+  hideBuffered?: boolean
 }) => {
-  // const { progress } = usePlayTimeBuffer()
-  const theme = useTheme()
-  // console.log(progress)
   const progressStr: `${number}%` = `${progress * 100}%`
 
   const durationRef = useRef(duration)
@@ -86,26 +102,37 @@ export const ProgressPlain = ({ progress, duration, buffered, paddingTop }: {
   return (
     <View style={{ ...styles.progress, paddingTop }}>
       <View style={{ flex: 1 }}>
-        <DefaultBar />
-        <BufferedBar progress={buffered} />
-        <View style={{ ...styles.progressBar, backgroundColor: theme['c-primary-alpha-900'], width: progressStr, position: 'absolute', left: 0, top: 0 }} />
+        <DefaultBar barHeight={barHeight} trackColor={trackColor} hideTrack={hideTrack} />
+        <BufferedBar progress={buffered} barHeight={barHeight} hideBuffered={hideBuffered} />
+        <View style={{
+          ...styles.progressBar,
+          height: barHeight ?? '100%',
+          backgroundColor: skin().fill,
+          width: progressStr,
+          position: 'absolute',
+          left: 0,
+          top: 0,
+        }} />
+        {showThumb ? <View style={{ ...styles.thumb, left: progressStr, backgroundColor: skin().thumb }} /> : null}
       </View>
       <View style={styles.pressBar} />
     </View>
   )
 }
 
-const Progress = ({ progress, duration, buffered, paddingTop }: {
+const Progress = ({ progress, duration, buffered, paddingTop, barHeight, showThumb = true, trackColor, hideTrack, hideBuffered }: {
   progress: number
   duration: number
   buffered: number
   paddingTop?: number
+  barHeight?: number
+  showThumb?: boolean
+  trackColor?: string
+  hideTrack?: boolean
+  hideBuffered?: boolean
 }) => {
-  // const { progress } = usePlayTimeBuffer()
-  const theme = useTheme()
   const [draging, setDraging] = useState(false)
   const [dragProgress, setDragProgress] = useState(0)
-  // console.log(progress)
   const progressStr: `${number}%` = `${progress * 100}%`
 
   const durationRef = useRef(duration)
@@ -119,47 +146,80 @@ const Progress = ({ progress, duration, buffered, paddingTop }: {
   return (
     <View style={{ ...styles.progress, paddingTop }}>
       <View style={{ flex: 1 }}>
-        <DefaultBar />
-        <BufferedBar progress={buffered} />
+        <DefaultBar barHeight={barHeight} trackColor={trackColor} hideTrack={hideTrack} />
+        <BufferedBar progress={buffered} barHeight={barHeight} hideBuffered={hideBuffered} />
         {
           draging
             ? (
                 <>
-                  <View style={{ ...styles.progressBar, backgroundColor: theme['c-primary-light-200-alpha-900'], width: progressStr, position: 'absolute', left: 0, top: 0 }} />
-                  <View style={{ ...styles.progressBar, backgroundColor: theme['c-primary-light-100-alpha-800'], width: `${dragProgress * 100}%`, position: 'absolute', left: 0, top: 0 }} />
+                  <View style={{
+                    ...styles.progressBar,
+                    height: barHeight ?? '100%',
+                    backgroundColor: skin().dragTrack,
+                    width: progressStr,
+                    position: 'absolute',
+                    left: 0,
+                    top: 0,
+                  }} />
+                  <View style={{
+                    ...styles.progressBar,
+                    height: barHeight ?? '100%',
+                    backgroundColor: skin().dragFill,
+                    width: `${dragProgress * 100}%`,
+                    position: 'absolute',
+                    left: 0,
+                    top: 0,
+                  }} />
                 </>
               ) : (
-                <View style={{ ...styles.progressBar, backgroundColor: theme['c-primary-alpha-900'], width: progressStr, position: 'absolute', left: 0, top: 0 }} />
+                <>
+                  <View style={{
+                    ...styles.progressBar,
+                    height: barHeight ?? '100%',
+                    backgroundColor: skin().fill,
+                    width: progressStr,
+                    position: 'absolute',
+                    left: 0,
+                    top: 0,
+                  }} />
+                  {showThumb ? <View style={{ ...styles.thumb, left: progressStr, backgroundColor: skin().thumb }} /> : null}
+                </>
               )
         }
       </View>
       <PreassBar onDragState={setDraging} setDragProgress={setDragProgress} onSetProgress={onSetProgress} />
-      {/* <View style={{ ...styles.progressBar, height: '100%', width: progressStr }}><Pressable style={styles.progressDot}></Pressable></View> */}
     </View>
   )
 }
 
 
-// const progressContentPadding = 9
-// const progressHeight = 3
 const styles = createStyle({
   progress: {
     flex: 1,
-    // backgroundColor: 'rgba(0,0,0,0.2)',
     zIndex: 1,
   },
   progressBar: {
     height: '100%',
-    borderRadius: 3,
+    borderRadius: 4,
   },
+  thumb: {
+    position: 'absolute',
+    width: 9,
+    height: 9,
+    borderRadius: 5,
+    marginLeft: -4.5,
+    top: -2.5,
+    borderWidth: 1,
+    borderColor: M.thumbRing,
+  },
+  // 拖拽热区：向上多覆盖 8px。
+  // 迷你播放栏的进度线只有 3px 高，若热区也只剩 3px 基本点不中。
   pressBar: {
     position: 'absolute',
-    // backgroundColor: 'rgba(0,0,0,0.5)',
     left: 0,
-    top: 0,
-    // height: progressContentPadding * 2 + progressHeight,
-    height: '100%',
-    width: '100%',
+    right: 0,
+    top: -8,
+    bottom: 0,
   },
 })
 

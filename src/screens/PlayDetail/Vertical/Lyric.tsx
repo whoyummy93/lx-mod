@@ -4,16 +4,22 @@ import { View, FlatList, type FlatListProps, type LayoutChangeEvent, type Native
 import { type Line, useLrcPlay, useLrcSet } from '@/plugins/lyric'
 import { createStyle } from '@/utils/tools'
 // import { useComponentIds } from '@/store/common/hook'
-import { useTheme } from '@/store/theme/hook'
 import { useSettingValue } from '@/store/setting/hook'
 import { AnimatedColorText } from '@/components/common/Text'
 import { setSpText } from '@/utils/pixelRatio'
 import playerState from '@/store/player/state'
 import { scrollTo } from '@/utils/scroll'
 import PlayLine, { type PlayLineType } from '../components/PlayLine'
+import { M } from '@/theme/mimicry'
 // import { screenkeepAwake } from '@/utils/nativeModules/utils'
 // import { log } from '@/utils/log'
 // import { toast } from '@/utils/tools'
+
+// 歌词配色（拟物：当前行铜色微光，其余三级灰；随深/浅皮肤取色）
+const lrcAltColors = () => ({
+  active: M.lyricAltActive,
+  normal: M.lyricAltNormal,
+})
 
 type FlatListType = FlatListProps<Line>
 
@@ -63,24 +69,23 @@ interface LineProps {
   onLayout: (lineNum: number, height: number, width: number) => void
 }
 const LrcLine = memo(({ line, lineNum, activeLine, onLayout }: LineProps) => {
-  const theme = useTheme()
   const lrcFontSize = useSettingValue('playDetail.vertical.style.lrcFontSize')
   const textAlign = useSettingValue('playDetail.style.align')
   const size = lrcFontSize / 10
   const lineHeight = setSpText(size) * 1.3
+  const isActive = activeLine == lineNum
 
   const colors = useMemo(() => {
-    const active = activeLine == lineNum
-    return active ? [
-      theme['c-primary'],
-      theme['c-primary-alpha-200'],
+    return isActive ? [
+      M.copper,
+      lrcAltColors().active,
       1,
     ] as const : [
-      theme['c-350'],
-      theme['c-300'],
-      0.6,
+      M.text3,
+      lrcAltColors().normal,
+      0.85,
     ] as const
-  }, [activeLine, lineNum, theme])
+  }, [isActive])
 
   const handleLayout = ({ nativeEvent }: LayoutChangeEvent) => {
     onLayout(lineNum, nativeEvent.layout.height, nativeEvent.layout.width)
@@ -95,6 +100,7 @@ const LrcLine = memo(({ line, lineNum, activeLine, onLayout }: LineProps) => {
         ...styles.lineText,
         textAlign,
         lineHeight,
+        ...(isActive ? styles.activeGlow : null),
       }} textBreakStrategy="simple" color={colors[0]} opacity={colors[2]} size={size}>{line.text}</AnimatedColorText>
       {
         line.extendedLyrics.map((lrc, index) => {
@@ -342,8 +348,8 @@ const styles = createStyle({
     paddingTop: '100%',
   },
   line: {
-    paddingTop: 10,
-    paddingBottom: 10,
+    paddingTop: 13,
+    paddingBottom: 13,
     // opacity: 0,
   },
   lineText: {
@@ -353,6 +359,12 @@ const styles = createStyle({
     // paddingTop: 5,
     // paddingBottom: 5,
     // opacity: 0,
+  },
+  // 当前行铜色微光
+  activeGlow: {
+    textShadowColor: M.lyricHalo,
+    textShadowOffset: { width: 0, height: 0 },
+    textShadowRadius: 12,
   },
   lineTranslationText: {
     textAlign: 'center',

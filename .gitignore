@@ -66,3 +66,11 @@ buck-out/
 
 # testing
 /coverage
+
+# lx-mod local build artifacts
+.build/
+.shots/
+android/app/src/main/assets/index.android.bundle
+android/app/src/main/res/drawable-mdpi/*
+!android/app/src/main/res/drawable-mdpi/launch_screen.png
+android/app/src/main/res/raw/

@@ -17,6 +17,7 @@ import { getBoardsList } from '@/core/leaderboard'
 import { COMPONENT_IDS } from '@/config/constant'
 import { handleCollect, handlePlay } from '../listAction'
 import boardState from '@/store/leaderboard/state'
+import { M } from '@/theme/mimicry'
 
 
 const MAX_WIDTH = scaleSizeW(200)
@@ -133,7 +134,9 @@ export default () => {
     >
       <View style={styles.container}>
         <HeaderBar ref={headerBarRef} onShowBound={onShowBound} onSourceChange={onSourceChange} />
-        <MusicList ref={musicListRef} />
+        <View style={styles.listContent}>
+          <MusicList ref={musicListRef} />
+        </View>
       </View>
     </DrawerLayoutFixed>
     // <View style={styles.container}>
@@ -153,7 +156,14 @@ const styles = createStyle({
     width: '100%',
     flex: 1,
     flexDirection: 'column',
-    // borderTopWidth: BorderWidths.normal,
+    backgroundColor: M.ink0,
+  },
+  // 拟物皮肤：列表区水平 padding 18
+  listContent: {
+    flex: 1,
+    paddingLeft: 18,
+    paddingRight: 18,
+    paddingBottom: 8,
   },
   // content: {
   //   flex: 1,

@@ -5,8 +5,8 @@ import Button from '@/components/common/Button'
 import { getList } from '@/core/hotSearch'
 import Text from '@/components/common/Text'
 import { createStyle } from '@/utils/tools'
-import { useTheme } from '@/store/theme/hook'
 import { useI18n } from '@/lang'
+import { M, inset } from '@/theme/mimicry'
 
 
 interface ListProps {
@@ -23,10 +23,9 @@ const ListItem = ({ keyword, onSearch }: {
   keyword: string
   onSearch: (keyword: string) => void
 }) => {
-  const theme = useTheme()
   return (
-    <Button style={{ ...styles.button, backgroundColor: theme['c-button-background'] }} onPress={() => { onSearch(keyword) }}>
-      <Text color={theme['c-button-font']} size={13}>{keyword}</Text>
+    <Button style={styles.button} onPress={() => { onSearch(keyword) }}>
+      <Text color={M.text2} size={12}>{keyword}</Text>
     </Button>
   )
 }
@@ -36,7 +35,6 @@ export default forwardRef<HotSearchType, ListProps>((props, ref) => {
   // const listRef = useRef<MusicListType>(null)
   const [list, setList] = useState<List>([])
   const t = useI18n()
-  // const theme = useTheme()
 
   const isUnmountedRef = useRef(false)
   useEffect(() => {
@@ -59,7 +57,7 @@ export default forwardRef<HotSearchType, ListProps>((props, ref) => {
     list.length
       ? (
           <ScrollView>
-            <Text style={styles.title} size={16}>{t('search_hot_search')}</Text>
+            <Text style={styles.title} size={12} color={M.text3}>{t('search_hot_search')}</Text>
             <View style={styles.list}>
               {
                 list.map(keyword => <ListItem keyword={keyword} key={keyword} onSearch={props.onSearch} />)
@@ -74,9 +72,8 @@ export default forwardRef<HotSearchType, ListProps>((props, ref) => {
 
 const styles = createStyle({
   title: {
-    // paddingLeft: 15,
     paddingTop: 15,
-    // paddingBottom: 10,
+    letterSpacing: 1,
   },
   list: {
     // paddingLeft: 15,
@@ -85,14 +82,14 @@ const styles = createStyle({
     flexWrap: 'wrap',
     // paddingBottom: 15,
   },
+  // 拟物皮肤：胶囊 chip（inset(15)，按 30 高取半高圆角）
   button: {
-    textAlign: 'center',
-    paddingLeft: 10,
-    paddingRight: 10,
-    paddingTop: 5,
-    paddingBottom: 5,
-    borderRadius: 4,
-    marginRight: 10,
+    ...inset(15),
+    paddingLeft: 14,
+    paddingRight: 14,
+    paddingTop: 7,
+    paddingBottom: 7,
+    marginRight: 8,
     marginTop: 8,
   },
 })

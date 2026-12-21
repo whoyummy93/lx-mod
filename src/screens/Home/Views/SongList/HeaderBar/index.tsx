@@ -6,6 +6,7 @@ import SortTab, { type SortTabProps, type SortTabType } from './SortTab'
 // import Tag from './Tag'
 // import OpenList from './OpenList'
 import { createStyle } from '@/utils/tools'
+import { inset } from '@/theme/mimicry'
 // import { BorderWidths } from '@/theme'
 import SourceSelector, {
   type SourceSelectorType,
@@ -56,14 +57,19 @@ export default forwardRef<HeaderBarType, HeaderBarProps>(({ onSortChange, onTagC
 })
 
 const styles = createStyle({
+  // 拟物皮肤：排序 tab + 标签 + 音源 的顶部条
   searchBar: {
     flexDirection: 'row',
-    height: 38,
+    alignItems: 'center',
+    height: 48,
     zIndex: 2,
-    // paddingRight: 10,
-    // borderBottomWidth: BorderWidths.normal,
+    paddingLeft: 18,
+    paddingRight: 10,
   },
   selector: {
     width: 86,
+    ...inset(15),
+    height: 30,
+    justifyContent: 'center',
   },
 })

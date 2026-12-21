@@ -10,6 +10,7 @@ import { createStyle } from '@/utils/tools'
 import PagerView, { type PageScrollStateChangedNativeEvent, type PagerViewOnPageSelectedEvent } from 'react-native-pager-view'
 import { setNavActiveId } from '@/core/common'
 import settingState from '@/store/setting/state'
+import { M } from '@/theme/mimicry'
 
 const hideKeys = [
   'list.isShowAlbumName',
@@ -314,6 +315,7 @@ const styles = createStyle({
   pagerView: {
     flex: 1,
     overflow: 'hidden',
+    backgroundColor: M.ink0,
   },
   pageStyle: {
     // alignItems: 'center',

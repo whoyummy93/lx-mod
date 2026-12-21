@@ -2,7 +2,6 @@ import { View, TouchableOpacity } from 'react-native'
 // import Button from '@/components/common/Button'
 // import { navigations } from '@/navigation'
 // import { BorderWidths } from '@/theme'
-import { useTheme } from '@/store/theme/hook'
 import { useNavActiveId, useStatusbarHeight } from '@/store/common/hook'
 import { useI18n } from '@/lang'
 import { createStyle } from '@/utils/tools'
@@ -11,25 +10,43 @@ import Text from '@/components/common/Text'
 import StatusBar from '@/components/common/StatusBar'
 import { useSettingValue } from '@/store/setting/hook'
 import { scaleSizeH } from '@/utils/pixelRatio'
-import { HEADER_HEIGHT } from '@/config/constant'
 import { type InitState as CommonState } from '@/store/common/state'
 import SearchTypeSelector from '@/screens/Home/Views/Search/SearchTypeSelector'
+import { M, inset } from '@/theme/mimicry'
 
 const headerComponents: Partial<Record<CommonState['navActiveId'], React.ReactNode>> = {
   nav_search: <SearchTypeSelector />,
 }
 
+// 拟物皮肤：固定的品牌副标题（规范 4.3：22px 大标题 + 12px M.text3 副标题）
+const SUB_TITLE = 'MIMICRY · 拟声'
 
-// const LeftTitle = () => {
-//   const id = useNavActiveId()
-//   const t = useI18n()
+const BrandMark = () => (
+  <View style={{ ...styles.avatar, ...inset(999) }}>
+    <Icon color={M.copper} name="logo" size={16} />
+  </View>
+)
 
-//   return <Text style={styles.leftTitle} size={18}>{t(id)}</Text>
-// }
-const LeftHeader = () => {
-  const theme = useTheme()
+const MenuButton = ({ onPress }: { onPress: () => void }) => (
+  <TouchableOpacity style={{ ...styles.iconBtn, ...inset(999) }} activeOpacity={0.7} onPress={onPress}>
+    <Icon color={M.text2} name="menu" size={16} />
+  </TouchableOpacity>
+)
+
+const TitleBlock = ({ onPress }: { onPress: () => void }) => {
   const id = useNavActiveId()
   const t = useI18n()
+
+  return (
+    <TouchableOpacity style={styles.titleBtn} activeOpacity={0.7} onPress={onPress}>
+      <Text style={styles.title} size={22} color={M.text} numberOfLines={1}>{t(id)}</Text>
+      <Text style={styles.subTitle} size={12} color={M.text3} numberOfLines={1}>{SUB_TITLE}</Text>
+    </TouchableOpacity>
+  )
+}
+
+const LeftHeader = () => {
+  const id = useNavActiveId()
   const statusBarHeight = useStatusbarHeight()
 
   const openMenu = () => {
@@ -39,36 +56,18 @@ const LeftHeader = () => {
   return (
     <View style={{
       ...styles.container,
-      height: scaleSizeH(HEADER_HEIGHT) + statusBarHeight,
+      height: scaleSizeH(64) + statusBarHeight,
       paddingTop: statusBarHeight,
     }}>
-      <View style={styles.left}>
-        <TouchableOpacity style={styles.btn} onPress={openMenu}>
-          <Icon color={theme['c-font']} name="menu" size={18} />
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.titleBtn} onPress={openMenu}>
-          <Text style={styles.leftTitle} size={18}>{t(id)}</Text>
-        </TouchableOpacity>
-      </View>
+      <MenuButton onPress={openMenu} />
+      <TitleBlock onPress={openMenu} />
       {headerComponents[id] ?? null}
-
-      {/* <TouchableOpacity style={styles.btn} onPress={openSetting}>
-        <Icon style={{ ...styles.btnText, color: theme['c-font'] }} name="setting" size={styles.btnText.fontSize} />
-      </TouchableOpacity> */}
+      <BrandMark />
     </View>
   )
 }
 
-
-// const RightTitle = () => {
-//   const id = useNavActiveId()
-//   const t = useI18n()
-
-//   return <Text style={styles.rightTitle} size={18}>{t(id)}</Text>
-// }
 const RightHeader = () => {
-  const theme = useTheme()
-  const t = useI18n()
   const id = useNavActiveId()
   const statusBarHeight = useStatusbarHeight()
 
@@ -78,21 +77,13 @@ const RightHeader = () => {
   return (
     <View style={{
       ...styles.container,
-      height: scaleSizeH(HEADER_HEIGHT) + statusBarHeight,
+      height: scaleSizeH(64) + statusBarHeight,
       paddingTop: statusBarHeight,
     }}>
-      <View style={styles.left}>
-        <TouchableOpacity style={styles.titleBtn} onPress={openMenu}>
-          <Text style={styles.rightTitle} size={18}>{t(id)}</Text>
-        </TouchableOpacity>
-      </View>
+      <BrandMark />
+      <TitleBlock onPress={openMenu} />
       {headerComponents[id] ?? null}
-      <TouchableOpacity style={styles.btn} onPress={openMenu}>
-        <Icon color={theme['c-font']} name="menu" size={18} />
-      </TouchableOpacity>
-      {/* <TouchableOpacity style={styles.btn} onPress={openSetting}>
-        <Icon style={{ ...styles.btnText, color: theme['c-font'] }} name="setting" size={styles.btnText.fontSize} />
-      </TouchableOpacity> */}
+      <MenuButton onPress={openMenu} />
     </View>
   )
 }
@@ -116,42 +107,38 @@ const Header = () => {
 
 const styles = createStyle({
   container: {
-    // width: '100%',
-    paddingRight: 5,
+    paddingLeft: 10,
+    paddingRight: 10,
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    // backgroundColor: 'rgba(0,0,0,0.1)',
     zIndex: 10,
-  },
-  left: {
-    flex: 1,
-    flexDirection: 'row',
-    paddingLeft: 5,
-    alignItems: 'center',
-    height: '100%',
-  },
-  btn: {
-    // flex: 1,
-    width: HEADER_HEIGHT,
-    // backgroundColor: 'rgba(0,0,0,0.1)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    height: '100%',
   },
   titleBtn: {
     flex: 1,
-    // backgroundColor: 'rgba(0,0,0,0.1)',
+    flexShrink: 1,
     height: '100%',
+    paddingLeft: 12,
     justifyContent: 'center',
   },
-  leftTitle: {
-    paddingLeft: 14,
-    paddingRight: 16,
+  title: {
+    fontWeight: '600',
   },
-  rightTitle: {
-    paddingLeft: 16,
-    paddingRight: 16,
+  subTitle: {
+    paddingTop: 1,
+  },
+  iconBtn: {
+    width: 36,
+    height: 36,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  avatar: {
+    width: 36,
+    height: 36,
+    marginLeft: 6,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 })
 

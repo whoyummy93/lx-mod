@@ -295,6 +295,48 @@ const defaultThemes = [
       'c-badge-tertiary': 'var(c-primary-light-100)',
     },
   },
+  // 拟声风（Mimicry Skin）主主题：深色墨底 + 铜金高光，令牌与 docs/MIMICRY_SKIN.md 保持一致
+  // 注意：此主题的 extInfo 会直接覆盖 buildActiveThemeColors 里由主题色推导出的值，
+  // 因此 'c-content-background' 也必须写进来（默认会被推导为 c-primary-light-1000）。
+  {
+    id: 'mimicry',
+    name: '拟声',
+    isDark: true,
+    config: {
+      primary: 'rgb(216, 161, 94)',
+      font: 'rgb(236, 230, 219)',
+      'c-app-background': '#0d1013',
+      'c-main-background': '#0d1013',
+      'c-content-background': '#151a1e',
+      'bg-image': '',
+      'bg-image-position': 'center',
+      'bg-image-size': 'cover',
+
+      'c-badge-primary': 'var(c-primary)',
+      'c-badge-secondary': '#6fb3a8',
+      'c-badge-tertiary': '#9a6b32',
+    },
+  },
+  // 拟声风浅色版（Mimicry Light）：象牙白底 + 铜金高光，与深色版像素级镜像
+  {
+    id: 'mimicry_light',
+    name: '拟声·白',
+    isDark: false,
+    config: {
+      primary: 'rgb(168, 116, 52)',
+      font: 'rgb(43, 38, 32)',
+      'c-app-background': '#ece8e1',
+      'c-main-background': '#f6f3ee',
+      'c-content-background': '#ffffff',
+      'bg-image': '',
+      'bg-image-position': 'center',
+      'bg-image-size': 'cover',
+
+      'c-badge-primary': 'var(c-primary)',
+      'c-badge-secondary': '#4a8f83',
+      'c-badge-tertiary': '#b98a4e',
+    },
+  },
 ]
 
 const themes = defaultThemes.map(({ config: { primary, font, ...extInfo }, ...themeInfo }) => {

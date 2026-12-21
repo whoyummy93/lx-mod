@@ -1,8 +1,8 @@
 import Text from '@/components/common/Text'
 import { useI18n } from '@/lang'
 import { useSettingValue } from '@/store/setting/hook'
-import { useTheme } from '@/store/theme/hook'
 import { createStyle } from '@/utils/tools'
+import { M } from '@/theme/mimicry'
 import { forwardRef, useImperativeHandle, useRef, useState } from 'react'
 import { ScrollView, View } from 'react-native'
 import HistorySearch, { type HistorySearchType } from './HistorySearch'
@@ -25,7 +25,6 @@ export default forwardRef<BlankViewType, BlankViewProps>(({ onSearch }, ref) => 
   const isShowHotSearch = useSettingValue('search.isShowHotSearch')
   const isShowHistorySearch = useSettingValue('search.isShowHistorySearch')
   const t = useI18n()
-  const theme = useTheme()
 
   const handleShow = (source: Source) => {
     hotSearchRef.current?.show(source)
@@ -57,7 +56,7 @@ export default forwardRef<BlankViewType, BlankViewProps>(({ onSearch }, ref) => 
           )
         : (
             <View style={styles.welcome}>
-              <Text size={22} color={theme['c-font-label']}>{t('search__welcome')}</Text>
+              <Text size={16} color={M.text3}>{t('search__welcome')}</Text>
             </View>
           )
       : null
@@ -68,10 +67,9 @@ export default forwardRef<BlankViewType, BlankViewProps>(({ onSearch }, ref) => 
 
 const styles = createStyle({
   content: {
-    // paddingTop: 15,
     paddingBottom: 15,
-    paddingLeft: 15,
-    paddingRight: 15,
+    paddingLeft: 18,
+    paddingRight: 18,
   },
   welcome: {
     flex: 1,

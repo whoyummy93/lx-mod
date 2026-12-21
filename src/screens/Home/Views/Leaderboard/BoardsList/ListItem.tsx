@@ -1,10 +1,10 @@
 import { useCallback, useRef } from 'react'
+import { View } from 'react-native'
 import Text from '@/components/common/Text'
-import { useTheme } from '@/store/theme/hook'
 import Button, { type BtnType } from '@/components/common/Button'
 import { createStyle } from '@/utils/tools'
 import { type BoardItem } from '@/store/leaderboard/state'
-import { Icon } from '@/components/common/Icon'
+import { M, activeMark } from '@/theme/mimicry'
 
 // index={index}
 // longPressIndex={longPressIndex}
@@ -21,7 +21,6 @@ export interface ListItemProps {
 }
 
 export default ({ item, activeId, index, longPressIndex, onBoundChange, onShowMenu }: ListItemProps) => {
-  const theme = useTheme()
   const buttonRef = useRef<BtnType>(null)
 
   const setPosition = useCallback(() => {
@@ -38,39 +37,40 @@ export default ({ item, activeId, index, longPressIndex, onBoundChange, onShowMe
   return (
     <Button
       ref={buttonRef}
-      style={{ ...styles.button, backgroundColor: index == longPressIndex ? theme['c-button-background-active'] : undefined }}
+      style={{ ...styles.button, backgroundColor: active ? M.ink2 : index == longPressIndex ? M.ink3 : 'rgba(0,0,0,0)' }}
       key={item.id} onLongPress={setPosition}
       onPress={() => { onBoundChange(item) }}
     >
-      {
-        active
-          ? <Icon style={styles.listActiveIcon} name="chevron-right" size={12} color={theme['c-primary-font']} />
-          : null
-      }
-      <Text style={styles.listName} size={14} textBreakStrategy="simple" color={active ? theme['c-primary-font-active'] : theme['c-font']} numberOfLines={1}>{item.name}</Text>
+      <View style={active ? styles.activeBar : styles.barSpace} />
+      <Text style={styles.listName} size={14} textBreakStrategy="simple" color={active ? M.copper : M.text2} numberOfLines={1}>{item.name}</Text>
     </Button>
   )
 }
 
 const styles = createStyle({
+  // 拟物皮肤：榜单来源抽屉行（选中 M.ink2 + 铜色竖条）
   button: {
-    paddingLeft: 5,
+    height: 44,
+    marginLeft: 10,
+    marginRight: 10,
+    paddingLeft: 4,
     paddingRight: 10,
-    paddingTop: 10,
-    paddingBottom: 10,
+    borderRadius: 14,
     flexDirection: 'row',
     alignItems: 'center',
   },
-  listActiveIcon: {
-    // width: 18,
-    marginLeft: 3,
-    // paddingRight: 5,
-    textAlign: 'center',
+  activeBar: {
+    ...activeMark,
+    marginRight: 6,
+  },
+  barSpace: {
+    width: 3,
+    height: 16,
+    marginRight: 6,
   },
   listName: {
     height: '100%',
     justifyContent: 'center',
-    paddingLeft: 6,
-    // backgroundColor: 'rgba(0,0,0,0.1)',
+    flexShrink: 1,
   },
 })

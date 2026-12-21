@@ -1,17 +1,16 @@
 import { forwardRef, memo, useEffect, useImperativeHandle, useState } from 'react'
 import { View } from 'react-native'
-import { BorderWidths } from '@/theme'
 import ButtonBar from './ActionBar'
 import { useNavigationComponentDidAppear } from '@/navigation'
 import { NAV_SHEAR_NATIVE_IDS } from '@/config/constant'
 import { scaleSizeW } from '@/utils/pixelRatio'
-import { useTheme } from '@/store/theme/hook'
 import Text, { AnimatedText } from '@/components/common/Text'
 import { createStyle } from '@/utils/tools'
 import Image from '@/components/common/Image'
 import { useListInfo } from './state'
 import { useAnimateOnecNumber } from '@/utils/hooks/useAnimateNumber'
 import { useStatusbarHeight } from '@/store/common/hook'
+import { M } from '@/theme/mimicry'
 
 const IMAGE_WIDTH = scaleSizeW(70)
 
@@ -25,7 +24,7 @@ const CountText = memo(({ count }: { count: string }) => {
       transform: [
         { translateY: animTranslateY },
       ],
-    }} numberOfLines={ 1 }>{count}</AnimatedText>
+    }} size={10} color={M.copper} numberOfLines={ 1 }>{count}</AnimatedText>
   )
 }, (prevProps, nextProps) => {
   return true
@@ -49,7 +48,7 @@ const Pic = ({ componentId, playCount, imgUrl }: {
 
   return (
     <View style={{ ...styles.listItemImg, width: IMAGE_WIDTH, height: IMAGE_WIDTH }}>
-      <Image nativeID={`${NAV_SHEAR_NATIVE_IDS.songlistDetail_pic}_to_${info.id}`} url={pic} style={{ flex: 1, borderRadius: 4 }} />
+      <Image nativeID={`${NAV_SHEAR_NATIVE_IDS.songlistDetail_pic}_to_${info.id}`} url={pic} style={styles.listItemImgContent} />
       {
         playCount && animated ? <CountText count={playCount} /> : null
       }
@@ -73,7 +72,6 @@ export interface DetailInfo {
 
 export default forwardRef<HeaderType, HeaderProps>(({ componentId }: { componentId: string }, ref) => {
   const statusBarHeight = useStatusbarHeight()
-  const theme = useTheme()
   const info = useListInfo()
   const [detailInfo, setDetailInfo] = useState<DetailInfo>({ name: '', desc: '', playCount: '', imgUrl: info.img })
 
@@ -84,13 +82,13 @@ export default forwardRef<HeaderType, HeaderProps>(({ componentId }: { component
   }), [])
 
   return (
-    <View style={{ ...styles.container, paddingTop: statusBarHeight, borderBottomColor: theme['c-border-background'] }}>
-      <View style={{ flexDirection: 'row', flexGrow: 0, flexShrink: 0, padding: 10 }}>
+    <View style={{ ...styles.container, paddingTop: statusBarHeight }}>
+      <View style={styles.infoContent}>
         <Pic componentId={componentId} playCount={detailInfo.playCount} imgUrl={detailInfo.imgUrl} />
-        <View style={{ flexDirection: 'column', flexGrow: 1, flexShrink: 1, paddingLeft: 5 }} nativeID={NAV_SHEAR_NATIVE_IDS.songlistDetail_title}>
-          <Text size={14} numberOfLines={ 1 }>{detailInfo.name}</Text>
+        <View style={styles.infoRight} nativeID={NAV_SHEAR_NATIVE_IDS.songlistDetail_title}>
+          <Text size={16} color={M.text} numberOfLines={ 1 } style={styles.name}>{detailInfo.name}</Text>
           <View style={{ flexGrow: 0, flexShrink: 1 }}>
-            <Text size={13} color={theme['c-font-label']} numberOfLines={ 4 }>{detailInfo.desc}</Text>
+            <Text size={12} color={M.text2} numberOfLines={ 4 }>{detailInfo.desc}</Text>
           </View>
         </View>
       </View>
@@ -106,44 +104,56 @@ export default forwardRef<HeaderType, HeaderProps>(({ componentId }: { component
 })
 
 const styles = createStyle({
+  // 拟物皮肤：歌单详情头部（规范 4.3 卡片内区块）
   container: {
     flexDirection: 'column',
     flexWrap: 'nowrap',
-    borderBottomWidth: BorderWidths.normal,
+    borderBottomWidth: 1,
+    borderBottomColor: M.line,
+  },
+  infoContent: {
+    flexDirection: 'row',
+    flexGrow: 0,
+    flexShrink: 0,
+    paddingTop: 16,
+    paddingBottom: 14,
+    paddingLeft: 16,
+    paddingRight: 16,
+  },
+  infoRight: {
+    flexDirection: 'column',
+    flexGrow: 1,
+    flexShrink: 1,
+    paddingLeft: 14,
+  },
+  name: {
+    fontWeight: '600',
+    paddingBottom: 4,
   },
   listItemImg: {
-    // backgroundColor: '#eee',
     flexGrow: 0,
     flexShrink: 0,
     overflow: 'hidden',
-    // width: 70,
-    // height: 70,
-    // ...Platform.select({
-    //   ios: {
-    //     shadowColor: '#000',
-    //     shadowOffset: {
-    //       width: 0,
-    //       height: 1,
-    //     },
-    //     shadowOpacity: 0.20,
-    //     shadowRadius: 1.41,
-    //   },
-    //   android: {
-    //     elevation: 2,
-    //   },
-    // }),
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: M.line,
+    backgroundColor: M.ink3,
+  },
+  listItemImgContent: {
+    flex: 1,
+    borderRadius: 14,
   },
   playCount: {
     position: 'absolute',
     bottom: 0,
     left: 0,
     width: '100%',
-    fontSize: 12,
-    paddingLeft: 3,
+    paddingTop: 2,
+    paddingBottom: 2,
+    paddingLeft: 4,
     paddingRight: 3,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    color: '#fff',
-    borderBottomLeftRadius: 4,
-    borderBottomRightRadius: 4,
+    backgroundColor: 'rgba(13,16,19,0.66)',
+    borderBottomLeftRadius: 14,
+    borderBottomRightRadius: 14,
   },
 })
